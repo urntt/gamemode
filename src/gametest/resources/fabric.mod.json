@@ -12,6 +12,12 @@
 			"com.urntt.gamemode.gametest.GameModeMultiplayerGameTest"
 		]
 	},
+	"mixins": [
+		{
+			"config": "gamemode-gametest.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"gamemode": "*"
 	}

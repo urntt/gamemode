@@ -20,6 +20,10 @@ public final class SettingKeys {
 
 	public static final String MULTIPLAYER = PREFIX + "multiplayer";
 	public static final String MULTIPLAYER_MODE = PREFIX + "multiplayer_mode";
+	/**
+	 * The multiplayer risks, shown with the multiplayer modes and with OneConfig mode, which has no multiplayer rules.
+	 */
+	public static final String MULTIPLAYER_WARNING = MULTIPLAYER_MODE + ".warning";
 	public static final String SERVERS = PREFIX + "servers";
 	public static final String EDIT_SERVERS = PREFIX + "edit_servers";
 	public static final String SERVERS_HINT = SERVERS + ".hint";

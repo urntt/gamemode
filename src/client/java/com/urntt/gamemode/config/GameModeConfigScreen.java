@@ -10,14 +10,18 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The configuration screen, built from vanilla widgets. The mode button comes first. The settings below it can only
- * be edited in custom mode; otherwise they are greyed out and show the values that currently apply.
+ * be edited in custom mode; otherwise they are greyed out and show the values that currently apply. The multiplayer
+ * modes and OneConfig mode, which has no multiplayer rules, warn about the multiplayer risks in their tooltips.
  */
 public final class GameModeConfigScreen extends OptionsSubScreen {
+	private static final Component MULTIPLAYER_WARNING = Component.translatable(SettingKeys.MULTIPLAYER_WARNING);
+
 	private final GameModeConfig config = GameModeClient.config();
 
 	public GameModeConfigScreen(final @Nullable Screen parent) {
@@ -52,7 +56,7 @@ public final class GameModeConfigScreen extends OptionsSubScreen {
 		this.list.addHeader(Component.translatable(SettingKeys.MULTIPLAYER));
 		CycleButton<MultiplayerMode> multiplayerMode = CycleButton.builder(MultiplayerMode::label, rules.mode())
 				.withValues(MultiplayerMode.values())
-				.withTooltip(value -> Tooltip.create(value.description()))
+				.withTooltip(value -> Tooltip.create(withWarning(value.description())))
 				.create(Component.translatable(SettingKeys.MULTIPLAYER_MODE), (button, value) -> this.config.setMultiplayerMode(value));
 		multiplayerMode.active = editable;
 		this.list.addBig(multiplayerMode);
@@ -73,7 +77,7 @@ public final class GameModeConfigScreen extends OptionsSubScreen {
 				.withValues(modes)
 				.withTooltip(value -> Tooltip.create(oneConfigMissing && value == mode
 						? Component.translatable(SettingKeys.ONECONFIG_MISSING)
-						: value.description()))
+						: value == ConfigMode.ONECONFIG ? withWarning(value.description()) : value.description()))
 				.create(Component.translatable(SettingKeys.MODE), (button, value) -> {
 					this.config.setMode(value);
 					// The settings below change their values and whether they can be edited, so start over.
@@ -88,6 +92,11 @@ public final class GameModeConfigScreen extends OptionsSubScreen {
 				.create(Component.translatable(key), (cycleButton, newValue) -> setter.accept(newValue));
 		button.active = editable;
 		return button;
+	}
+
+	/** {@code description} followed by the multiplayer warning, as a tooltip paragraph of its own. */
+	private static Component withWarning(final Component description) {
+		return CommonComponents.joinLines(description, CommonComponents.EMPTY, MULTIPLAYER_WARNING);
 	}
 
 	/** Shows the screen on top of whatever screen is open. */

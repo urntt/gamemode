@@ -106,7 +106,7 @@ Build the mod:
 
 The jar is written to `build/libs/`.
 
-Run the client game tests, which start Minecraft and check what each client game mode changes on the client while the server keeps the real one, the commands and their suggestions in the chat, the switcher, the server-change rule, the configuration modes and screens, the key bindings, and the multiplayer rules on a local dedicated server:
+Run the client game tests, which start Minecraft and check what each client game mode changes on the client while the server keeps the real one, the commands and their suggestions in the chat, the switcher, the server-change rule, the configuration modes and screens, that every tooltip of the configuration screen fits in the smallest window, the key bindings, and the multiplayer rules on a local dedicated server:
 
 ```bash
 ./gradlew runClientGameTest

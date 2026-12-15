@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Update to Minecraft 26.4.
+- The tooltips of the multiplayer mode and of OneConfig mode warn that anti-cheat may set you back, kick you or ban you for using a client game mode, and that the mod does not try to bypass any anti-cheat.
+- OneConfig mode's description is shorter, so its tooltip fits on small screens.
 
 ## [1.1.0+26.3] - 2026-11-26
 
