@@ -12,9 +12,9 @@ import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.GameModeArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -48,7 +48,7 @@ public final class ClientGameModeCommands {
 	private static final String GAMEMODE_ARGUMENT = "gamemode";
 	private static final Pattern COMMAND =
 			Pattern.compile("^" + GAMEMODE + " (?:\\S+ )?" + Pattern.quote(CLIENT_TARGET) + "(?:\\s|$)");
-	private static final CommandDispatcher<ClientSuggestionProvider> DISPATCHER = createDispatcher();
+	private static final CommandDispatcher<SuggestionContext> DISPATCHER = createDispatcher();
 
 	private ClientGameModeCommands() {
 	}
@@ -85,12 +85,12 @@ public final class ClientGameModeCommands {
 	 * same name, so the server's own {@code /gamemode} keeps working. Without permission for {@code /gamemode}, the
 	 * server sends no {@code gamemode} node, and this adds one.
 	 */
-	public static void addTo(final CommandDispatcher<ClientSuggestionProvider> commands) {
+	public static void addTo(final CommandDispatcher<SuggestionContext> commands) {
 		commands.getRoot().addChild(command().build());
 	}
 
-	private static CommandDispatcher<ClientSuggestionProvider> createDispatcher() {
-		CommandDispatcher<ClientSuggestionProvider> dispatcher = new CommandDispatcher<>();
+	private static CommandDispatcher<SuggestionContext> createDispatcher() {
+		CommandDispatcher<SuggestionContext> dispatcher = new CommandDispatcher<>();
 		dispatcher.register(command());
 		return dispatcher;
 	}
@@ -99,12 +99,12 @@ public final class ClientGameModeCommands {
 	 * Builds {@code gamemode @c} and {@code gamemode <gamemode> @c}. Literals take precedence over arguments, so
 	 * {@code @c} is never read as a game mode or a target selector.
 	 */
-	private static LiteralArgumentBuilder<ClientSuggestionProvider> command() {
-		return LiteralArgumentBuilder.<ClientSuggestionProvider>literal(GAMEMODE)
-				.then(LiteralArgumentBuilder.<ClientSuggestionProvider>literal(CLIENT_TARGET)
+	private static LiteralArgumentBuilder<SuggestionContext> command() {
+		return LiteralArgumentBuilder.<SuggestionContext>literal(GAMEMODE)
+				.then(LiteralArgumentBuilder.<SuggestionContext>literal(CLIENT_TARGET)
 						.executes(c -> showStatus(player())))
-				.then(RequiredArgumentBuilder.<ClientSuggestionProvider, GameType>argument(GAMEMODE_ARGUMENT, GameModeArgument.gameMode())
-						.then(LiteralArgumentBuilder.<ClientSuggestionProvider>literal(CLIENT_TARGET)
+				.then(RequiredArgumentBuilder.<SuggestionContext, GameType>argument(GAMEMODE_ARGUMENT, GameModeArgument.gameMode())
+						.then(LiteralArgumentBuilder.<SuggestionContext>literal(CLIENT_TARGET)
 								.executes(c -> select(player(), c.getArgument(GAMEMODE_ARGUMENT, GameType.class)))));
 	}
 

@@ -3,6 +3,7 @@ package com.urntt.gamemode.gametest;
 import static com.urntt.gamemode.gametest.GameTestSupport.LOGGER;
 import static com.urntt.gamemode.gametest.GameTestSupport.bindKey;
 import static com.urntt.gamemode.gametest.GameTestSupport.check;
+import static com.urntt.gamemode.gametest.GameTestSupport.checkSuggestions;
 import static com.urntt.gamemode.gametest.GameTestSupport.checkClientUses;
 import static com.urntt.gamemode.gametest.GameTestSupport.clearMessages;
 import static com.urntt.gamemode.gametest.GameTestSupport.clickCommand;
@@ -30,6 +31,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -258,13 +260,22 @@ public final class GameModeSingleplayerGameTest implements FabricClientGameTest 
 	}
 
 	/**
-	 * The test world does not allow cheats, so the server sends no {@code /gamemode} and the mod adds its own for
-	 * suggestions. The multiplayer test checks the merge with the server's node.
+	 * The test world does not allow cheats, so the server sends no {@code /gamemode} and the mod adds its own, which the
+	 * chat suggests. The multiplayer test checks the merge with the server's node.
 	 */
 	private static void checkCommandTree(final ClientGameTestContext context) {
 		List<String> children = GameTestSupport.gamemodeCommandTree(context);
 		LOGGER.info("Command tree without permission: {}", children);
 		check(children.equals(List.of("@c,gamemode", "@c")), "the mod should add /gamemode @c and /gamemode <gamemode> @c, got " + children);
+		checkSuggestions(context);
+
+		// The chat shows its suggestion list only once the player edits the line, so type the space.
+		context.setScreen(() -> new ChatScreen("/gamemode", false));
+		context.waitTicks(2);
+		context.getInput().typeChars(" ");
+		context.waitTicks(5);
+		context.takeScreenshot("gamemode-chat-suggestions");
+		context.setScreen(() -> null);
 	}
 
 	/**

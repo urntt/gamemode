@@ -1,6 +1,7 @@
 package com.urntt.gamemode.compat.oneconfig;
 
 import com.urntt.gamemode.GameModeClient;
+import com.urntt.gamemode.compat.OneConfigBridge;
 import com.urntt.gamemode.config.GameModeSettings;
 import com.urntt.gamemode.config.MultiplayerRules;
 import com.urntt.gamemode.config.SettingKeys;
@@ -13,8 +14,9 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Switch;
 /**
  * The settings OneConfig manages in OneConfig mode: the mod's toggle on its card, off by default, and the feature
  * settings, with the same defaults as the mod's own. There are no multiplayer rules; OneConfig's profiles take their
- * place, so once the toggle is on, client game modes apply in singleplayer and on every server. Titles use the mod's
- * translation keys; the keys double as fallback titles.
+ * place, so once the toggle is on, client game modes apply in singleplayer and on every server. Titles, descriptions
+ * and subcategories are the mod's translation keys, which OneConfig translates. OneConfig names each property after
+ * its field; {@link OneConfigBridge} holds those names.
  */
 public final class GameModeOneConfig extends Config implements GameModeSettings {
 	/**
@@ -32,20 +34,14 @@ public final class GameModeOneConfig extends Config implements GameModeSettings 
 
 	@Switch(
 			title = SettingKeys.SWITCHER_KEY,
-			titleTranslation = true,
 			description = SettingKeys.SWITCHER_KEY + SettingKeys.DESCRIPTION,
-			descriptionTranslation = true,
-			subcategory = SettingKeys.SHORTCUTS,
-			subcategoryTranslation = true)
+			subcategory = SettingKeys.SHORTCUTS)
 	public boolean switcherKey = SettingValues.ONECONFIG_DEFAULTS.switcherKey();
 
 	@Switch(
 			title = SettingKeys.FOLLOW_SERVER_CHANGES,
-			titleTranslation = true,
 			description = SettingKeys.FOLLOW_SERVER_CHANGES + SettingKeys.DESCRIPTION,
-			descriptionTranslation = true,
-			subcategory = SettingKeys.SERVER_CHANGES,
-			subcategoryTranslation = true)
+			subcategory = SettingKeys.SERVER_CHANGES)
 	public boolean followServerChanges = SettingValues.ONECONFIG_DEFAULTS.followServerChanges();
 
 	public GameModeOneConfig() {

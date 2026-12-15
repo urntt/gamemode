@@ -1,9 +1,14 @@
 package com.urntt.gamemode.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import com.urntt.gamemode.GameModeClient;
+import com.urntt.gamemode.command.ClientGameModeCommands;
 import com.urntt.gamemode.config.GameModeConfig;
+import com.urntt.gamemode.mixin.CommandBoxAccessor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -15,8 +20,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -119,7 +124,7 @@ final class GameTestSupport {
 	 */
 	static List<String> clickCommands(final Component component) {
 		List<String> commands = new ArrayList<>();
-		component.visit((Style style, String text) -> {
+		component.visitUnbounded((Style style, String text) -> {
 			if (style.getClickEvent() instanceof ClickEvent.RunCommand run && !commands.contains(run.command())) {
 				commands.add(run.command());
 			}
@@ -154,16 +159,45 @@ final class GameTestSupport {
 
 	/** {@link #gamemodeCommandTree(ClientGameTestContext)} on the client thread. */
 	static List<String> gamemodeCommandTree(final Minecraft client) {
-		CommandNode<ClientSuggestionProvider> gamemode = client.getConnection().getCommands().getRoot().getChild("gamemode");
+		CommandDispatcher<SuggestionContext> tree = ((CommandBoxAccessor) client.player.connection.commandSuggestions()).gamemode$dispatcher();
+		CommandNode<SuggestionContext> gamemode = tree.getRoot().getChild("gamemode");
 		if (gamemode == null) {
 			return List.of();
 		}
-		CommandNode<ClientSuggestionProvider> argument = gamemode.getChild("gamemode");
+		CommandNode<SuggestionContext> argument = gamemode.getChild("gamemode");
 		return List.of(childNames(gamemode), argument == null ? "" : childNames(argument));
 	}
 
-	private static String childNames(final CommandNode<ClientSuggestionProvider> node) {
+	private static String childNames(final CommandNode<SuggestionContext> node) {
 		return String.join(",", node.getChildren().stream().map(CommandNode::getName).sorted().toList());
+	}
+
+	/**
+	 * Returns the texts the chat suggests for {@code input} (without the leading slash), computed from the client's
+	 * command tree the way the chat does.
+	 */
+	static List<String> suggestions(final ClientGameTestContext context, final String input) {
+		CompletableFuture<Suggestions> future = context.computeOnClient(client -> client.player.connection.commandSuggestions()
+				.parse(input, client.player.connection.getSuggestionsProvider())
+				.computeSuggestions());
+		context.waitFor(client -> future.isDone(), 100);
+		return future.join().getList().stream().map(Suggestion::getText).toList();
+	}
+
+	/**
+	 * Checks that the chat suggests the game modes and {@code @c} after {@code /gamemode }, and {@code @c} after
+	 * {@code /gamemode creative }.
+	 *
+	 * @return the suggestions after {@code /gamemode creative }, which also hold the server's targets with permission
+	 */
+	static List<String> checkSuggestions(final ClientGameTestContext context) {
+		List<String> first = suggestions(context, "gamemode ");
+		List<String> target = suggestions(context, "gamemode creative ");
+		LOGGER.info("Suggestions: /gamemode {}, /gamemode creative {}", first, target);
+		check(first.containsAll(List.of("survival", "creative", "adventure", "spectator", ClientGameModeCommands.CLIENT_TARGET)),
+				"the chat should suggest the game modes and @c after /gamemode, got " + first);
+		check(target.contains(ClientGameModeCommands.CLIENT_TARGET), "the chat should suggest @c after /gamemode creative, got " + target);
+		return target;
 	}
 
 	/** The game mode the client uses: the local game mode of {@code MultiPlayerGameMode}. */

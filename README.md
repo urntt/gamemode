@@ -106,13 +106,13 @@ Build the mod:
 
 The jar is written to `build/libs/`.
 
-Run the client game tests, which start Minecraft and check what each client game mode changes on the client while the server keeps the real one, the commands, the switcher, the server-change rule, the configuration modes and screens, the key bindings, and the multiplayer rules on a local dedicated server:
+Run the client game tests, which start Minecraft and check what each client game mode changes on the client while the server keeps the real one, the commands and their suggestions in the chat, the switcher, the server-change rule, the configuration modes and screens, the key bindings, and the multiplayer rules on a local dedicated server:
 
 ```bash
 ./gradlew runClientGameTest
 ```
 
-The game tests need a display. On a headless Linux machine, run them under Xvfb. Xvfb offers no sRGB-capable OpenGL visuals, so install Mesa's Vulkan driver (`mesa-vulkan-drivers` on Ubuntu) for the game to fall back to:
+The game tests need a display. On a headless Linux machine, run them under Xvfb. Xvfb offers no sRGB-capable OpenGL visuals, so install Mesa's Vulkan driver (`mesa-vulkan-drivers` on Ubuntu) for the game to fall back to. It renders on the CPU, which the game only accepts when the system property `renderpearl.vulkan.allowcpudevice` is set; `build.gradle` sets it for the game test run only:
 
 ```bash
 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest

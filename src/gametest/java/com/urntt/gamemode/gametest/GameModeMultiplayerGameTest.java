@@ -3,6 +3,7 @@ package com.urntt.gamemode.gametest;
 import static com.urntt.gamemode.gametest.GameTestSupport.LOGGER;
 import static com.urntt.gamemode.gametest.GameTestSupport.check;
 import static com.urntt.gamemode.gametest.GameTestSupport.checkClientUses;
+import static com.urntt.gamemode.gametest.GameTestSupport.checkSuggestions;
 import static com.urntt.gamemode.gametest.GameTestSupport.clearMessages;
 import static com.urntt.gamemode.gametest.GameTestSupport.clientGameMode;
 import static com.urntt.gamemode.gametest.GameTestSupport.configure;
@@ -100,27 +101,22 @@ public final class GameModeMultiplayerGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Flips the toggle on the mod's OneConfig card. The tests cannot reference OneConfig's classes, so this sets the
-	 * field of the settings object OneConfig manages.
+	 * Flips the toggle on the mod's OneConfig card through OneConfig's config tree, as clicking the card does.
 	 */
 	private static void setOneConfigToggle(final ClientGameTestContext context, final boolean enabled) {
-		context.runOnClient(client -> {
-			Object settings = OneConfigBridge.settings().orElseThrow();
-			try {
-				settings.getClass().getField("enabled").setBoolean(settings, enabled);
-			} catch (ReflectiveOperationException e) {
-				throw new AssertionError("cannot set OneConfig's toggle", e);
-			}
-		});
+		context.runOnClient(client -> OneConfigTestSupport.setEnabled(enabled));
 	}
 
 	/**
-	 * Without permission the server sends no {@code /gamemode}, so the mod adds its own for suggestions.
+	 * Without permission the server sends no {@code /gamemode}, so the mod adds its own, which the chat suggests.
 	 */
 	private static void checkCommandTreeWithoutPermission(final ClientGameTestContext context) {
 		List<String> children = GameTestSupport.gamemodeCommandTree(context);
 		LOGGER.info("Command tree without permission: {}", children);
 		check(children.equals(List.of("@c,gamemode", "@c")), "the mod should add /gamemode @c and /gamemode <gamemode> @c, got " + children);
+		List<String> target = checkSuggestions(context);
+		check(target.equals(List.of(ClientGameModeCommands.CLIENT_TARGET)),
+				"without permission, only @c should follow /gamemode creative, got " + target);
 	}
 
 	/**
@@ -133,6 +129,8 @@ public final class GameModeMultiplayerGameTest implements FabricClientGameTest {
 		server.runCommand("op " + name);
 		context.waitFor(client -> GameTestSupport.gamemodeCommandTree(client).equals(List.of("@c,gamemode", "@c,target")), 100);
 		LOGGER.info("Command tree as an operator: {}", GameTestSupport.gamemodeCommandTree(context));
+		List<String> target = checkSuggestions(context);
+		check(target.contains("@s"), "the chat should keep suggesting the server's targets next to @c, got " + target);
 
 		typeCommand(context, "gamemode spectator @c");
 		check(clientGameMode(context) == GameType.SPECTATOR, "client spectator should be on before the vanilla command");

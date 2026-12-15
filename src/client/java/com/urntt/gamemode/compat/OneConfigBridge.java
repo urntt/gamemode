@@ -13,6 +13,13 @@ import org.jspecify.annotations.Nullable;
 public final class OneConfigBridge {
 	/** OneConfig's mod id. */
 	public static final String MOD_ID = "oneconfig";
+	/**
+	 * Names of the properties in OneConfig's config tree. OneConfig names each property after its field in
+	 * {@code GameModeOneConfig}; they are also the keys in OneConfig's file.
+	 */
+	public static final String ENABLED_PROPERTY = "enabled";
+	public static final String SWITCHER_KEY_PROPERTY = "switcherKey";
+	public static final String FOLLOW_SERVER_CHANGES_PROPERTY = "followServerChanges";
 
 	private static @Nullable Supplier<GameModeSettings> settings;
 	private static @Nullable Runnable openOneConfig;
